@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>股市认知水平测试</title>
+<style>
+  :root{
+    --bg:#eef1ee; --card:#ffffff; --ink:#17201b; --muted:#5c6a62;
+    --line:#d9e0da; --red:#c62f2f; --red-soft:#fbecec;
+    --green:#0e7a5f; --green-soft:#e4f2ec; --amber:#b7791f;
+    --track:#dde5de; --shadow:0 10px 30px rgba(23,32,27,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101512; --card:#1a211c; --ink:#edf2ee; --muted:#a7b5ab;
+      --line:#2c3830; --red:#f0655f; --red-soft:#3a2321;
+      --green:#3ec79a; --green-soft:#173329; --amber:#e0a83e;
+      --track:#2c3830; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    line-height:1.65;
+  }
+  main{max-width:720px;margin:0 auto;padding:28px 18px 56px}
+  .hidden{display:none!important}
+
+  /* ---------- intro ---------- */
+  .ticker{
+    display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);
+    font-variant-numeric:tabular-nums;padding-bottom:14px;border-bottom:1px solid var(--line);
+  }
+  .ticker b{color:var(--ink);font-weight:600}
+  .up{color:var(--red)} .down{color:var(--green)}
+  h1{font-size:34px;line-height:1.25;margin:26px 0 10px;letter-spacing:.01em}
+  .lede{color:var(--muted);font-size:16px;margin:0 0 22px;max-width:34em}
+  .chart{width:100%;height:auto;display:block;margin:4px 0 24px}
+  .dims{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 26px}
+  .dim{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .dim h2{font-size:16px;margin:0 0 2px}
+  .dim p{margin:0;font-size:13.5px;color:var(--muted)}
+  .dim .n{float:right;color:var(--red);font-weight:700;font-variant-numeric:tabular-nums}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:50px;padding:12px 28px;border-radius:999px;border:1px solid transparent;
+    font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;
+    background:var(--red);color:#fff;width:100%;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn:disabled{opacity:.38;cursor:not-allowed}
+  .meta{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+
+  /* ---------- quiz ---------- */
+  .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+  .qcat{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.06em}
+  .qcount{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar{height:8px;border-radius:99px;background:var(--track);overflow:hidden;margin-bottom:26px}
+  .bar i{display:block;height:100%;background:var(--red);border-radius:99px;transition:width .3s ease}
+  .qtext{font-size:21px;font-weight:700;line-height:1.5;margin:0 0 20px}
+  .opts{display:grid;gap:10px}
+  .opt{
+    display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+    min-height:56px;padding:14px 16px;border-radius:12px;cursor:pointer;
+    background:var(--card);border:1.5px solid var(--line);color:var(--ink);
+    font-size:16px;font-family:inherit;line-height:1.55;
+  }
+  .opt .key{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;margin-top:1px;
+    border:1.5px solid var(--line);display:grid;place-items:center;
+    font-size:13px;font-weight:700;color:var(--muted);
+  }
+  .opt.sel{border-color:var(--red);background:var(--red-soft)}
+  .opt.sel .key{background:var(--red);border-color:var(--red);color:#fff}
+  .nav{display:flex;gap:10px;margin-top:26px}
+  .nav .btn{flex:1}
+  .nav .btn.ghost{flex:0 0 104px}
+
+  /* ---------- result ---------- */
+  .score-wrap{text-align:center;padding:10px 0 4px}
+  .score{font-size:84px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .score small{font-size:22px;color:var(--muted);font-weight:600}
+  .grade{font-size:24px;font-weight:700;margin:12px 0 4px}
+  .grade-sub{color:var(--muted);margin:0 auto;max-width:32em;font-size:15px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:24px 0;box-shadow:var(--shadow)}
+  .panel h2{font-size:17px;margin:0 0 16px}
+  .drow{display:grid;grid-template-columns:76px 1fr 52px;align-items:center;gap:12px;margin:12px 0;font-size:14.5px}
+  .drow .track{height:10px;border-radius:99px;background:var(--track);overflow:hidden}
+  .drow .track i{display:block;height:100%;background:var(--green);border-radius:99px}
+  .drow .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .advice{margin:0;padding-left:20px}
+  .advice li{margin:6px 0}
+  .actions{display:grid;gap:10px;margin:24px 0 8px}
+  .toast{text-align:center;font-size:14px;color:var(--green);min-height:22px;margin:4px 0}
+
+  /* ---------- review ---------- */
+  .review h2{font-size:19px;margin:34px 0 6px}
+  .review .hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0}
+  .item .top{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .item .tag{font-weight:700}
+  .tag.ok{color:var(--green)} .tag.no{color:var(--red)}
+  .item .qt{font-weight:700;margin:0 0 8px}
+  .item p{margin:4px 0;font-size:14.5px}
+  .item .ans b{color:var(--green)}
+  .item .yours b{color:var(--red)}
+  .item .why{color:var(--muted)}
+  footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:36px;line-height:1.7}
+
+  @media (min-width:640px){
+    main{padding-top:44px}
+    h1{font-size:42px}
+    .btn{width:auto;min-width:240px}
+    .actions{grid-template-columns:1fr 1fr}
+    .actions .btn{width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){ .bar i{transition:none} }
+</style>
+</head>
+<body>
+<main>
+
+  <!-- 开始页 -->
+  <section id="screen-start">
+    <div class="ticker" aria-hidden="true">
+      <span><b>认知指数</b> <span class="up">▲ 待测</span></span>
+      <span><b>题目</b> 20 道</span>
+      <span><b>用时</b> 约 3 分钟</span>
+      <span><b>满分</b> 100</span>
+    </div>
+    <h1>你在股市里，<br>到底是凭认知赚钱，还是凭运气？</h1>
+    <p class="lede">20 道题，测四个维度：基础概念、技术面、估值基本面、风险管理。答完出分数、等级，和每一题的解析。</p>
+
+    <svg class="chart" viewBox="0 0 680 150" role="img" aria-label="一段起伏的股价走势示意图">
+      <g stroke="var(--line)" stroke-width="1">
+        <line x1="0" y1="38" x2="680" y2="38"/><line x1="0" y1="75" x2="680" y2="75"/><line x1="0" y1="112" x2="680" y2="112"/>
+      </g>
+      <g>
+        <rect x="30" y="86" width="16" height="34" fill="var(--green)"/><line x1="38" y1="78" x2="38" y2="128" stroke="var(--green)"/>
+        <rect x="80" y="74" width="16" height="30" fill="var(--red)"/><line x1="88" y1="66" x2="88" y2="112" stroke="var(--red)"/>
+        <rect x="130" y="82" width="16" height="26" fill="var(--green)"/><line x1="138" y1="74" x2="138" y2="116" stroke="var(--green)"/>
+        <rect x="180" y="58" width="16" height="36" fill="var(--red)"/><line x1="188" y1="50" x2="188" y2="102" stroke="var(--red)"/>
+        <rect x="230" y="66" width="16" height="22" fill="var(--green)"/><line x1="238" y1="58" x2="238" y2="96" stroke="var(--green)"/>
+        <rect x="280" y="44" width="16" height="34" fill="var(--red)"/><line x1="288" y1="36" x2="288" y2="86" stroke="var(--red)"/>
+        <rect x="330" y="52" width="16" height="40" fill="var(--green)"/><line x1="338" y1="44" x2="338" y2="100" stroke="var(--green)"/>
+        <rect x="380" y="38" width="16" height="30" fill="var(--red)"/><line x1="388" y1="30" x2="388" y2="76" stroke="var(--red)"/>
+        <rect x="430" y="46" width="16" height="24" fill="var(--green)"/><line x1="438" y1="38" x2="438" y2="78" stroke="var(--green)"/>
+        <rect x="480" y="28" width="16" height="32" fill="var(--red)"/><line x1="488" y1="20" x2="488" y2="68" stroke="var(--red)"/>
+        <rect x="530" y="36" width="16" height="20" fill="var(--green)"/><line x1="538" y1="28" x2="538" y2="64" stroke="var(--green)"/>
+        <rect x="580" y="18" width="16" height="30" fill="var(--red)"/><line x1="588" y1="10" x2="588" y2="56" stroke="var(--red)"/>
+        <rect x="630" y="10" width="16" height="26" fill="var(--red)"/><line x1="638" y1="4" x2="638" y2="44" stroke="var(--red)"/>
+      </g>
+    </svg>
+
+    <div class="dims">
+      <div class="dim"><span class="n">5 题</span><h2>基础概念</h2><p>市盈率、市值、分红、ETF</p></div>
+      <div class="dim"><span class="n">5 题</span><h2>技术面</h2><p>K 线、均线、量价、支撑压力</p></div>
+      <div class="dim"><span class="n">5 题</span><h2>估值基本面</h2><p>ROE、现金流、毛利率、DCF</p></div>
+      <div class="dim"><span class="n">5 题</span><h2>风险管理</h2><p>仓位、止损、杠杆、交易心理</p></div>
+    </div>
+
+    <button class="btn" id="btn-start" type="button">开始测试</button>
+    <p class="meta">凭第一感觉选，别查资料，测出来的才是真实水平。</p>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="screen-quiz" class="hidden">
+    <div class="qhead">
+      <span class="qcat" id="q-cat"></span>
+      <span class="qcount" id="q-count"></span>
+    </div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <p class="qtext" id="q-text"></p>
+    <div class="opts" id="q-opts"></div>
+    <div class="nav">
+      <button class="btn ghost" id="btn-prev" type="button">上一题</button>
+      <button class="btn" id="btn-next" type="button" disabled>下一题</button>
+    </div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="screen-result" class="hidden">
+    <div class="score-wrap">
+      <div class="score"><span id="r-score">0</span><small> / 100</small></div>
+      <p class="grade" id="r-grade"></p>
+      <p class="grade-sub" id="r-sub"></p>
+    </div>
+
+    <div class="panel">
+      <h2>四个维度</h2>
+      <div id="r-dims"></div>
+    </div>
+
+    <div class="panel">
+      <h2>下一步补什么</h2>
+      <ul class="advice" id="r-advice"></ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="btn-copy" type="button">复制我的结果</button>
+      <button class="btn ghost" id="btn-again" type="button">再测一次</button>
+    </div>
+    <p class="toast" id="toast" role="status"></p>
+
+    <div class="review">
+      <h2>逐题解析</h2>
+      <p class="hint">答错的题先看，错在哪，比分数重要。</p>
+      <div id="r-review"></div>
+    </div>
+
+    <footer>本测试只测认知，不构成任何投资建议。股市有风险，入市需谨慎。</footer>
+  </section>
+
+</main>
+
+<script>
+var QUESTIONS = [
+  /* 基础概念 */
+  {cat:"基础概念", q:"市盈率（PE）的计算公式是？",
+   opts:["股价 ÷ 每股收益","股价 ÷ 每股净资产","总市值 ÷ 总资产","每股收益 ÷ 股价"], a:0,
+   why:"PE = 股价 ÷ 每股收益，可以粗略理解为：按现在的赚钱速度，多少年能把买股票的钱赚回来。"},
+  {cat:"基础概念", q:"沪深主板普通股票（非 ST）一天的涨跌幅限制一般是？",
+   opts:["±5%","±10%","±20%","没有限制"], a:1,
+   why:"主板普通股票 ±10%；创业板、科创板是 ±20%；北交所 ±30%。"},
+  {cat:"基础概念", q:"一家公司的总市值等于？",
+   opts:["股价 × 流通股本","净利润 × 市盈率","股价 × 总股本","总资产 − 总负债"], a:2,
+   why:"总市值 = 股价 × 总股本。股价高不等于公司大，股本多少同样关键。"},
+  {cat:"基础概念", q:"股票分红派息后，除息日的股价通常会怎样？",
+   opts:["额外上涨一个股息的金额","不变，分红是白送的钱","下调约每股股息的金额","直接涨停"], a:2,
+   why:"除息日开盘参考价会扣掉每股股息，所以分红不是白送钱，只是把公司账上的钱转到你口袋里。"},
+  {cat:"基础概念", q:"买一只跟踪沪深300的 ETF，相当于？",
+   opts:["只买了其中涨得最好的一只股票","一次买入一篮子成分股，分散了单票风险","借钱给基金公司收利息","买了 300 手期货"], a:1,
+   why:"ETF 是一篮子股票的打包，买一份就等于按权重持有全部成分股，天然分散单只股票暴雷的风险。"},
+
+  /* 技术面 */
+  {cat:"技术面", q:"一根阳线（红 K 线）表示？",
+   opts:["今天收盘价高于开盘价","今天收盘价高于昨天收盘价","今天最高价创了新高","买入的人比卖出的人多一倍"], a:0,
+   why:"阳线只说明收盘高于开盘。哪怕收阳线，股价也可能比昨天收盘低（低开高走但没涨回来）。"},
+  {cat:"技术面", q:"均线「金叉」指的是？",
+   opts:["短期均线向下穿过长期均线","短期均线向上穿过长期均线","股价穿过所有均线","两条均线粘合在一起"], a:1,
+   why:"短均线上穿长均线叫金叉，常被看作趋势转强信号；反过来下穿叫死叉。但金叉本身不保证后面一定涨。"},
+  {cat:"技术面", q:"股价放量上涨，最准确的理解是？",
+   opts:["主力进场了，明天必涨","交投活跃、买盘积极，但还要结合所处位置判断","成交量越大，风险越小","说明没人卖了"], a:1,
+   why:"放量只说明参与的人多、换手大。高位放量也可能是资金出货，低位放量和顶部放量含义完全不同。"},
+  {cat:"技术面", q:"RSI 指标升到 80 以上，通常表示？",
+   opts:["股票被严重低估","短期涨势过热，进入超买区","公司基本面变好了","可以放心满仓追入"], a:1,
+   why:"RSI 超过 70 一般算超买区，提示短期可能过热。但强势股可以长期钝化在高位，超买不等于马上跌。"},
+  {cat:"技术面", q:"一个重要的支撑位被有效跌破后，它往往会变成？",
+   opts:["更强的支撑位","压力位","没有意义了","涨停板"], a:1,
+   why:"支撑跌破后，之前在那里买入被套的人会在反弹回该价位时卖出解套，于是支撑变压力。"},
+
+  /* 估值基本面 */
+  {cat:"估值基本面", q:"ROE（净资产收益率）高，说明这家公司？",
+   opts:["股价一定会涨","用股东的钱赚钱的效率高","负债一定很低","分红一定很多"], a:1,
+   why:"ROE = 净利润 ÷ 净资产，衡量股东资金的赚钱效率。但要警惕靠高杠杆堆出来的高 ROE。"},
+  {cat:"估值基本面", q:"一只股票市盈率只有 5 倍，却不一定便宜，最可能的原因是？",
+   opts:["市盈率越低越贵","市场预期它未来利润会大幅下滑","它没有分红","它的股价太高了"], a:1,
+   why:"低 PE 常用在周期股利润最高点：利润马上要掉下来，分母变小，PE 自然会变高。便宜与否要看未来利润。"},
+  {cat:"估值基本面", q:"自由现金流大致等于？",
+   opts:["净利润 + 分红","经营活动现金流 − 资本开支","营业收入 − 营业成本","总资产 − 总负债"], a:1,
+   why:"自由现金流 = 经营现金流 − 资本开支，是公司真正能自由支配、回馈股东的钱，利润可以做账，现金流难造假。"},
+  {cat:"估值基本面", q:"一家公司毛利率持续下滑，最可能说明？",
+   opts:["定价权变强了","成本上升或竞争加剧，赚钱能力变弱","股价被低估了","股东人数变多了"], a:1,
+   why:"毛利率 =（收入 − 成本）÷ 收入。持续下滑往往意味着产品卖不上价，或原材料、人工成本在涨。"},
+  {cat:"估值基本面", q:"DCF（现金流折现）估值的核心思想是？",
+   opts:["看过去三年股价的平均值","把公司未来能赚的现金流折算成今天的价值","和同行业公司比市盈率","看大股东持股比例"], a:1,
+   why:"DCF 把未来现金流按折现率折回今天。它对增长率和折现率的假设极其敏感，假设差一点，结果差很多。"},
+
+  /* 风险管理 */
+  {cat:"风险管理", q:"一只股票跌了 50%，需要涨多少才能回本？",
+   opts:["50%","75%","100%","150%"], a:2,
+   why:"100 元跌 50% 剩 50 元，从 50 元涨回 100 元要涨 100%。亏损越深，回本需要的涨幅越大，这是控制回撤的根本原因。"},
+  {cat:"风险管理", q:"把全部资金押在一只股票上，最大的问题是？",
+   opts:["手续费太高","单只股票的黑天鹅就能造成毁灭性亏损","赚得太慢","会被交易所警告"], a:1,
+   why:"个股有退市、暴雷、业绩变脸等非系统性风险。分散不是为了多赚，是为了不被一次意外清零。"},
+  {cat:"风险管理", q:"止损的正确做法是？",
+   opts:["跌了就补仓摊低成本","事先定好最大可承受亏损，到了就执行","等回本了再卖","只在熊市才需要"], a:1,
+   why:"止损要在买入前就想好：错了亏多少走。临盘凭感觉，往往越跌越舍不得卖，最后小亏变大亏。"},
+  {cat:"风险管理", q:"融资加杠杆炒股，最危险的地方是？",
+   opts:["利息太高","亏损被放大，跌到一定程度会被强制平仓","不能买 ETF","操作太麻烦"], a:1,
+   why:"杠杆同时放大收益和亏损。跌幅触及维持担保比例会被强平，你连等反弹的机会都没有。"},
+  {cat:"风险管理", q:"赚钱的股票拿不住、亏钱的股票死扛，这种心理叫？",
+   opts:["锚定效应","处置效应","羊群效应","赌徒谬误"], a:1,
+   why:"处置效应：人倾向于过早卖出盈利股锁定快乐，又不愿卖出亏损股承认错误，结果往往是截断利润、放任亏损。"}
+];
+
+var DIMS = ["基础概念","技术面","估值基本面","风险管理"];
+var ADVICE = {
+  "基础概念":"先把市盈率、市值、分红、涨跌停这些词搞清楚再下单，看不懂的指标不要碰。",
+  "技术面":"技术指标是概率工具不是预言机。先学会看趋势和量价，别迷信金叉、超买这类单一信号。",
+  "估值基本面":"学着看财报：ROE、毛利率、经营现金流这三样先看懂，便宜不便宜要结合未来利润判断。",
+  "风险管理":"先定仓位和止损再谈选股。记住跌 50% 要涨 100% 才回本，活下来比赚快钱重要。"
+};
+var GRADES = [
+  {min:90, name:"认知碾压型", sub:"基础、技术、估值、风控都在线。你缺的不是知识，是把纪律执行到底的耐心。"},
+  {min:75, name:"纪律型投资者", sub:"认知明显高于大多数散户。剩下的差距，多半在情绪管理和仓位纪律上。"},
+  {min:60, name:"能独立思考型", sub:"已经摸到门道，不会轻易被消息牵着走。把短板维度补上，就能再上一个台阶。"},
+  {min:40, name:"刚摸到门道型", sub:"知道一些概念，但还没连成体系。这个阶段最容易凭感觉下单，先补基础再加仓位。"},
+  {min:0,  name:"凭感觉进场型", sub:"目前主要靠直觉和消息在交易。先别急着赚钱，把基础概念和风险管理学完再说。"}
+];
+
+var answers = new Array(QUESTIONS.length).fill(-1);
+var cur = 0;
+var KEYS = ["A","B","C","D"];
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["screen-start","screen-quiz","screen-result"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo(0,0);
+}
+
+function renderQ(){
+  var item = QUESTIONS[cur];
+  $("q-cat").textContent = item.cat;
+  $("q-count").textContent = "第 " + (cur+1) + " / " + QUESTIONS.length + " 题";
+  $("q-bar").style.width = ((cur+1) / QUESTIONS.length * 100) + "%";
+  $("q-text").textContent = item.q;
+  var box = $("q-opts");
+  box.innerHTML = "";
+  item.opts.forEach(function(text, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (answers[cur] === i ? " sel" : "");
+    b.setAttribute("aria-pressed", answers[cur] === i ? "true" : "false");
+    var k = document.createElement("span"); k.className = "key"; k.textContent = KEYS[i];
+    var t = document.createElement("span"); t.textContent = text;
+    b.appendChild(k); b.appendChild(t);
+    b.addEventListener("click", function(){
+      answers[cur] = i;
+      renderQ();
+    });
+    box.appendChild(b);
+  });
+  $("btn-prev").disabled = cur === 0;
+  $("btn-next").disabled = answers[cur] < 0;
+  $("btn-next").textContent = cur === QUESTIONS.length - 1 ? "看结果" : "下一题";
+}
+
+function result(){
+  var correct = 0, dimRight = {}, dimTotal = {};
+  DIMS.forEach(function(d){ dimRight[d] = 0; dimTotal[d] = 0; });
+  QUESTIONS.forEach(function(item, i){
+    dimTotal[item.cat]++;
+    if (answers[i] === item.a){ correct++; dimRight[item.cat]++; }
+  });
+  var score = Math.round(correct / QUESTIONS.length * 100);
+  var grade = GRADES.filter(function(g){ return score >= g.min; })[0];
+
+  $("r-score").textContent = score;
+  $("r-grade").textContent = grade.name;
+  $("r-sub").textContent = "答对 " + correct + " / " + QUESTIONS.length + " 题。" + grade.sub;
+
+  var dimsHtml = "";
+  DIMS.forEach(function(d){
+    var pct = Math.round(dimRight[d] / dimTotal[d] * 100);
+    dimsHtml += '<div class="drow"><span>' + d + '</span>' +
+      '<span class="track"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="val">' + dimRight[d] + "/" + dimTotal[d] + " 题</span></div>";
+  });
+  $("r-dims").innerHTML = dimsHtml;
+
+  var weak = DIMS.filter(function(d){ return dimRight[d] / dimTotal[d] < 0.8; })
+                 .sort(function(x,y){ return dimRight[x]/dimTotal[x] - dimRight[y]/dimTotal[y]; });
+  var adv = $("r-advice");
+  adv.innerHTML = "";
+  if (weak.length === 0){
+    adv.innerHTML = "<li>四个维度都没有明显短板。接下来拼的是执行：把仓位、止损、复盘写成自己的规则并照做。</li>";
+  } else {
+    weak.slice(0,3).forEach(function(d){
+      var li = document.createElement("li");
+      li.textContent = d + "：" + ADVICE[d];
+      adv.appendChild(li);
+    });
+  }
+
+  var review = $("r-review");
+  review.innerHTML = "";
+  QUESTIONS.forEach(function(item, i){
+    var ok = answers[i] === item.a;
+    var div = document.createElement("div");
+    div.className = "item";
+    var html = '<div class="top"><span>第 ' + (i+1) + ' 题 · ' + item.cat + '</span>' +
+      '<span class="tag ' + (ok ? "ok" : "no") + '">' + (ok ? "答对了" : "答错了") + "</span></div>" +
+      '<p class="qt"></p>' +
+      '<p class="ans">正确答案：<b>' + KEYS[item.a] + ". " + item.opts[item.a] + "</b></p>";
+    if (!ok && answers[i] >= 0){
+      html += '<p class="yours">你的答案：<b>' + KEYS[answers[i]] + ". " + item.opts[answers[i]] + "</b></p>";
+    }
+    html += '<p class="why"></p>';
+    div.innerHTML = html;
+    div.querySelector(".qt").textContent = item.q;
+    div.querySelector(".why").textContent = item.why;
+    review.appendChild(div);
+  });
+
+  window.__shareText = "我的股市认知水平测试：" + score + " 分（" + grade.name + "），答对 " +
+    correct + "/" + QUESTIONS.length + " 题。" +
+    DIMS.map(function(d){ return d + " " + dimRight[d] + "/" + dimTotal[d]; }).join("，") +
+    "。你也来测测，到底是凭认知赚钱还是凭运气？";
+
+  show("screen-result");
+}
+
+$("btn-start").addEventListener("click", function(){ cur = 0; renderQ(); show("screen-quiz"); });
+$("btn-prev").addEventListener("click", function(){ if (cur > 0){ cur--; renderQ(); } });
+$("btn-next").addEventListener("click", function(){
+  if (answers[cur] < 0) return;
+  if (cur < QUESTIONS.length - 1){ cur++; renderQ(); }
+  else result();
+});
+$("btn-again").addEventListener("click", function(){
+  answers = new Array(QUESTIONS.length).fill(-1);
+  cur = 0; $("toast").textContent = "";
+  show("screen-start");
+});
+$("btn-copy").addEventListener("click", function(){
+  var text = window.__shareText || "";
+  function done(){ $("toast").textContent = "结果已复制，发给朋友测测吧。"; }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ $("toast").textContent = text; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+});
+</script>
+</body>
+</html>
